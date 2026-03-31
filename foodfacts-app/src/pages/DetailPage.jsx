@@ -1,53 +1,62 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import axios from "axios";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Button, Typography, Paper } from "@mui/material";
+import { useDispatch, useSelector } from "react-redux";
+import { addItem, removeItem } from "../store/savedSlice";
 
-function DetailPage({ saved, dispatch }) {
+function DetailPage() {
   const { barcode } = useParams();
-  const navigate = useNavigate();
-
   const [product, setProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
+
+  const dispatch = useDispatch();
+  const saved = useSelector(
+    (state) => state.saved.items
+  );
 
   useEffect(() => {
-    async function fetchProduct() {
-      const res = await axios.get(
+    axios
+      .get(
         `https://world.openfoodfacts.org/api/v0/product/${barcode}.json`
+      )
+      .then((res) =>
+        setProduct(res.data.product)
       );
-
-      setProduct(res.data.product);
-      setLoading(false);
-    }
-
-    fetchProduct();
   }, [barcode]);
 
-  if (loading) return <p>Loading...</p>;
+  if (!product) return <p>Loading...</p>;
 
-  const isSaved = saved.some((p) => p.code === barcode);
+  const isSaved = saved.find(
+    (p) => p.code === barcode
+  );
 
   return (
-    <div>
-      <button onClick={() => navigate(-1)}>Back</button>
+    <Paper sx={{ p: 4, m: 4 }}>
+      <Typography variant="h4">
+        {product.product_name}
+      </Typography>
 
-      <h2>{product.product_name}</h2>
-      <p>{product.brands}</p>
+      <Typography>
+        Brand: {product.brands}
+      </Typography>
 
-      <p>Calories: {product.nutriments?.energy_kcal_100g}</p>
-      <p>Protein: {product.nutriments?.proteins_100g}</p>
-      <p>Carbs: {product.nutriments?.carbohydrates_100g}</p>
-      <p>Fat: {product.nutriments?.fat_100g}</p>
+      <Typography>
+        Calories:{" "}
+        {product.nutriments?.energy_kcal_100g}
+      </Typography>
 
-      <button
+      <Button
+        variant="contained"
+        sx={{ mt: 2 }}
         onClick={() =>
           isSaved
-            ? dispatch({ type: "REMOVE", code: barcode })
-            : dispatch({ type: "ADD", product })
+            ? dispatch(removeItem(barcode))
+            : dispatch(addItem(product))
         }
       >
         {isSaved ? "Remove" : "Save"}
-      </button>
-    </div>
+      </Button>
+    </Paper>
   );
 }
 

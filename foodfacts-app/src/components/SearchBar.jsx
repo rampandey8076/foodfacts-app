@@ -1,19 +1,13 @@
+import { TextField, Button, Box } from "@mui/material";
 import { useState } from "react";
 
 function SearchBar({ onSearch }) {
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    if (query.trim() === "") {
-      setError("Search cannot be empty");
-      return;
-    }
-
-    if (query.length < 2) {
-      setError("Minimum 2 characters required");
+  const handleSearch = () => {
+    if (!query.trim()) {
+      setError("Enter food name");
       return;
     }
 
@@ -22,18 +16,25 @@ function SearchBar({ onSearch }) {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input
-        type="text"
-        placeholder="Search food..."
+    <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
+      <TextField
+        fullWidth
+        label="Search Food"
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        error={!!error}
+        helperText={error}
+        onChange={(e) =>
+          setQuery(e.target.value)
+        }
       />
 
-      <button type="submit">Search</button>
-
-      {error && <p className="validation-error">{error}</p>}
-    </form>
+      <Button
+        variant="contained"
+        onClick={handleSearch}
+      >
+        Search
+      </Button>
+    </Box>
   );
 }
 

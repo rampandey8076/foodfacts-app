@@ -1,35 +1,32 @@
-import { useNavigate } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
+import { removeItem } from "../store/savedSlice";
+import { Container, Grid, Button } from "@mui/material";
+import FoodCard from "../components/FoodCard";
 
-function SavedPage({ saved, dispatch }) {
-  const navigate = useNavigate();
+function SavedPage() {
+  const saved = useSelector(
+    (state) => state.saved.items
+  );
 
-  if (saved.length === 0) {
-    return <h2>No Saved Items</h2>;
-  }
+  const dispatch = useDispatch();
 
   return (
-    <div>
-      <h2>Saved Items</h2>
-
-      {saved.map((item) => (
-        <div key={item.code} className="card">
-          <h3>{item.product_name}</h3>
-          <p>{item.brands}</p>
-
-          <button onClick={() => navigate(`/product/${item.code}`)}>
-            View
-          </button>
-
-          <button
-            onClick={() =>
-              dispatch({ type: "REMOVE", code: item.code })
-            }
-          >
-            Remove
-          </button>
-        </div>
-      ))}
-    </div>
+    <Container sx={{ mt: 4 }}>
+      <Grid container spacing={2}>
+        {saved.map((item) => (
+          <Grid item xs={12} sm={6} md={4} key={item.code}>
+            <FoodCard product={item} />
+            <Button
+              onClick={() =>
+                dispatch(removeItem(item.code))
+              }
+            >
+              Remove
+            </Button>
+          </Grid>
+        ))}
+      </Grid>
+    </Container>
   );
 }
 
