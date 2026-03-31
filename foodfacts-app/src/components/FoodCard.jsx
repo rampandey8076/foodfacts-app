@@ -1,31 +1,43 @@
+import {
+  Card,
+  CardContent,
+  CardMedia,
+  Typography,
+  CardActionArea,
+} from "@mui/material";
+
+import { useNavigate } from "react-router-dom";
+
 function FoodCard({ product }) {
-  const {
-    product_name,
-    brands,
-    nutriments,
-    image_small_url
-  } = product;
+  const navigate = useNavigate();
 
   return (
-    <div className="food-card">
-      {/* Image */}
-      <img
-        src={image_small_url || "https://via.placeholder.com/100"}
-        alt={product_name || "No Image"}
-      />
+    <Card>
+      <CardActionArea
+        onClick={() =>
+          navigate(`/product/${product.code}`)
+        }
+      >
+        <CardMedia
+          component="img"
+          height="150"
+          image={
+            product.image_small_url ||
+            "https://via.placeholder.com/150"
+          }
+        />
 
-      {/* Name */}
-      <h2>{product_name || "Unknown Product"}</h2>
+        <CardContent>
+          <Typography variant="h6">
+            {product.product_name}
+          </Typography>
 
-      {/* Brand */}
-      <p>{brands || "Unknown Brand"}</p>
-
-      {/* Nutrition */}
-      <p>Calories: {nutriments?.["energy-kcal_100g"] ?? "N/A"} kcal</p>
-      <p>Protein: {nutriments?.proteins_100g ?? "N/A"} g</p>
-      <p>Carbs: {nutriments?.carbohydrates_100g ?? "N/A"} g</p>
-      <p>Fat: {nutriments?.fat_100g ?? "N/A"} g</p>
-    </div>
+          <Typography variant="body2">
+            {product.brands}
+          </Typography>
+        </CardContent>
+      </CardActionArea>
+    </Card>
   );
 }
 
