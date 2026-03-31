@@ -1,17 +1,10 @@
 import FoodCard from "./FoodCard";
 
 function FoodList({ products }) {
-  if (!products || products.length === 0) {
-    return <p>No results found. Try a different search.</p>;
-  }
-
   return (
-    <div className="food-list">
-      {products.map((product) => (
-        <FoodCard
-          key={product.code}   // ✅ barcode = unique
-          product={product}
-        />
+    <div className="grid">
+      {products.map((p) => (
+        <FoodCard key={p.code} product={p} />
       ))}
     </div>
   );
